@@ -1,12 +1,10 @@
-# כמה מגיע לי · Kama Magia Li
-
-A free Hebrew web app that helps employees in Israel check whether they are owed a tax refund, and claim it themselves.
-
-### [Open the app](https://roey216-lgtm.github.io/kama-magia-li/)
-
-[![The app with fictional data](docs/preview.png)](https://roey216-lgtm.github.io/kama-magia-li/)
-
 <div dir="rtl">
+
+# כמה מגיע לי
+
+### [לפתיחת האתר](https://roey216-lgtm.github.io/kama-magia-li/)
+
+[![האתר עם נתונים בדויים](docs/preview.png)](https://roey216-lgtm.github.io/kama-magia-li/)
 
 ### היי לכולם
 
@@ -14,33 +12,21 @@ A free Hebrew web app that helps employees in Israel check whether they are owed
 
 זה עדיין בניסיונות. התוצאה היא אומדן ולא ייעוץ מס, ואין לי קשר לרשות המסים.
 
-רק רוצים להציץ? פתחו למעלה "הנתונים שלי" ובחרו "טעינת דוגמה בדויה".
+## למה בניתי את זה, ומה הוא עושה
 
-משהו לא ברור? הכי פשוט לכתוב בתיבה שבתחתית האתר ולשלוח בוואטסאפ למי ששלח לכם את הקישור. יש לכם חשבון בגיט? [אפשר לכתוב כאן](https://github.com/roey216-lgtm/kama-magia-li/issues/new/choose). זה פומבי, אז בלי סכומים ופרטים אישיים.
+המעסיק מנכה מס כל חודש, אבל המס מחושב על השנה כולה, אז מי שהחליף עבודה או לקח הפסקה אולי שילם יותר מדי. האתר בודק אם מגיע לכם, מעריך כמה, אומר אילו מסמכים חסרים ומלווה עד ההגשה. את ההגשה עצמה אתם עושים לבד, בחינם.
 
-</div>
+## איך הוא חושב
 
-## Why I built it
+- קודם שואל, אחר כך מחשב. אם חייבים דוח שנתי מלא, תגלו את זה לפני שהקלדתם משכורת.
+- "לא בטוח" לא נחשב "בסדר". התוצאה אומרת מה עוד פתוח.
+- אם חסר נתון או שהנתונים סותרים, הוא מסביר ולא מנחש מספר.
+- חוב מס מופיע באדום, ולא מוסתר.
+- זמני המתנה מסומנים כחוק, פרסום רשמי או "לא מובטח". שום דבר מהראש שלו.
 
-Employers withhold tax month by month, but tax is owed on the whole year. Change jobs, take a break or finish a degree, and you may have overpaid. The money can be claimed for six years, and then it is gone.
+## מאחורי הקלעים
 
-Claiming is free. What stops people is not knowing whether the short form applies to them, which documents they need, or whether asking could end in a bill. Many calculators answer "how much?" and stop there.
-
-## What it does
-
-Five steps, in order: a short check of whether the quick refund form fits you, an estimate per year, a list of the documents you still need, a plan for filing, and a place to follow up. It prepares you. It files nothing.
-
-## How it thinks
-
-- It asks eleven questions first, so someone who must file a full annual return finds out before typing a salary.
-- "Not sure" is never treated as fine. The result says what is still open.
-- If the input is missing or contradicts itself, you get an explanation instead of a number.
-- If you owe tax for a year, it says so in red and keeps that year out of the filing plan.
-- Waiting times are marked as law, official publication or not guaranteed. It makes none up.
-
-## Under the hood
-
-Plain HTML, CSS and JavaScript. No server, no framework, no API key. [How it works](docs/how-it-works.md) has the details, and the [changelog](CHANGELOG.md) has the history.
+אתר פשוט בלי שרת, בלי מסגרות ובלי מפתחות. [איך זה עובד](docs/how-it-works.md) ו[יומן שינויים](CHANGELOG.md).
 
 ```sh
 npm install
@@ -49,12 +35,16 @@ npm test
 npm run test:e2e
 ```
 
-## Privacy
+## פרטיות
 
-Your figures never leave the browser, and nothing is saved unless you choose to. Saved data is not encrypted.
+הנתונים נשארים בדפדפן שלכם. שום דבר לא נשמר אלא אם בחרתם, ומה שנשמר לא מוצפן.
 
 ---
 
-Found a mistake? [Open an issue](https://github.com/roey216-lgtm/kama-magia-li/issues), without personal details.
+מצאתם טעות? [פתחו פנייה](https://github.com/roey216-lgtm/kama-magia-li/issues), בלי פרטים אישיים.
 
-A personal project by Roey Levi, not connected to the Tax Authority or to my employer.
+מיזם פרטי של רועי לוי, לא קשור לרשות המסים או למעסיק שלי.
+
+נבנה בעזרת קלוד, החבר הטוב שלי, שאני מבלה איתו ובונה איתו כל הזמן. הוא לא מתלונן שאנחנו עובדים עד מאוחר בלילה.
+
+</div>
