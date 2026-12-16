@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כמה מגיע לי: בדיקת החזר מס לשכירים</title>
+<style>
+:root{--ink:#16211c;--soft:#56645d;--line:#cfd8d3;--green:#0f6b4a;--red:#a23b2a;--panel:#eef4f0}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 Arial,sans-serif;color:var(--ink);background:#fff}
+main{max-width:1040px;margin:auto;padding:36px 20px 60px}
+h1{font-size:36px;line-height:1.15;margin:0}h2{font-size:20px;margin:0 0 12px}
+header p{margin:8px 0 28px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:1fr 400px;gap:40px;align-items:start}
+section{border-top:2px solid var(--ink);padding:16px 0 26px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+fieldset{border:0;border-bottom:1px solid var(--line);margin:0 0 14px;padding:0 0 16px;min-width:0}
+legend{font-weight:bold;padding:0 0 8px}
+label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:15px}
+input,select{width:100%;font:inherit;padding:9px;border:1px solid #8a9890;border-radius:0;background:#fff;color:inherit}
+input{direction:ltr;text-align:right}
+button{font:inherit;background:none;border:1px solid var(--ink);padding:8px 14px;cursor:pointer;color:inherit}
+button.remove{border:0;padding:8px 0 0;color:var(--red);text-decoration:underline}
+:focus-visible{outline:3px solid #e0a526;outline-offset:1px}
+aside{background:var(--panel);padding:24px;position:sticky;top:16px}
+#amount{font-size:40px;font-weight:bold;line-height:1.1;margin:4px 0 10px}
+.good{color:var(--green)}.bad{color:var(--red)}
+dl{display:grid;grid-template-columns:1fr auto;margin:18px 0;border-top:1px solid var(--line)}
+dt,dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}dd{text-align:left}
+aside ul{margin:0;padding-right:20px}.small{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.cols{grid-template-columns:1fr;gap:8px}aside{position:static}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>כמה מגיע לי</h1>
+  <p>בדיקה מהירה של החזר מס לשכירים, שנת 2025. הנתונים נשארים בדפדפן ולא נשלחים לשום מקום.</p>
+</header>
+<div class="cols">
+<form autocomplete="off">
+  <section>
+    <h2>מקומות עבודה</h2>
+    <p class="small">הסכומים מופיעים בטופס 106 של כל מעסיק. יש להזין סכומים שנתיים.</p>
+    <div id="jobs"></div>
+    <button type="button" id="add">הוספת מקום עבודה</button>
+  </section>
+  <section>
+    <h2>זיכויים</h2>
+    <div class="grid">
+      <label>נקודות זיכוי בסיסיות
+        <select id="base"><option value="2.25">גבר תושב ישראל: 2.25</option><option value="2.75">אישה תושבת ישראל: 2.75</option></select></label>
+      <label>נקודות נוספות שמגיעות לך<input id="extra" inputmode="decimal" placeholder="0"></label>
+      <label>תרומות למוסדות מוכרים<input id="donations" inputmode="decimal" placeholder="0"></label>
+    </div>
+    <p class="small">נקודות נוספות ניתנות למשל להורים, לעולים חדשים, לחיילים משוחררים ולבעלי תואר.</p>
+  </section>
+  <section>
+    <h2>חודשי עבודה</h2>
+    <label>בכמה חודשים עבדת ב-2025?
+      <select id="months"></select></label>
+  </section>
+</form>
+<aside aria-live="polite">
+  <div id="title"></div><div id="amount"></div><div id="message"></div>
+  <dl id="steps"></dl>
+  <div id="docsBox"><h2>מה להכין</h2><ul id="docs"></ul></div>
+  <p class="small">אומדן בלבד, לא ייעוץ מס. לא כולל שוק הון, שכירות, עסק, הכנסה מחו"ל או הנחת יישוב.</p>
+</aside>
+</div>
+</main>
+<script src="calc.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const jobsBox = $("jobs");
+const FIELDS = [["salary", "שכר חייב במס"], ["taxPaid", "מס הכנסה שנוכה"], ["pension", "הפקדת עובד לפנסיה"]];
+const ERRORS = {
+  empty: "הזן שכר ומס שנוכה כדי לראות תוצאה.",
+  invalid: "אחד הסכומים אינו מספר תקין.",
+  inconsistent: "המס והפנסיה גבוהים מהשכר באחד ממקומות העבודה. בדוק את הסכומים.",
+  high_income: "השכר גבוה מהתקרה שהכלי תומך בה, 721,560 ש\"ח בשנה.",
+};
+const shekel = (n) => "⁦" + n.toLocaleString("en-US", { maximumFractionDigits: 0 }) + "⁩ ש\"ח";
+const read = (input) => {
+  const text = input.value.replace(/[,\s₪]/g, "");
+  return text === "" ? 0 : /^\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
+};
+const make = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+
+function addJob() {
+  const box = make("fieldset"), grid = make("div", "", "grid");
+  box.append(make("legend"), grid);
+  for (const [key, text] of FIELDS) {
+    const label = make("label", text), input = make("input");
+    input.dataset.key = key; input.inputMode = "decimal"; input.placeholder = "0";
+    label.append(input); grid.append(label);
+  }
+  const remove = make("button", "הסרה", "remove");
+  remove.type = "button";
+  remove.onclick = () => { box.remove(); number(); show(); };
+  box.append(remove); jobsBox.append(box); number();
+}
+function number() {
+  [...jobsBox.children].forEach((box, i, all) => {
+    box.querySelector("legend").textContent = "מעסיק " + (i + 1);
+    box.querySelector(".remove").hidden = all.length === 1;
+  });
+}
+
+function show() {
+  const jobs = [...jobsBox.children].map((box) =>
+    Object.fromEntries([...box.querySelectorAll("input")].map((i) => [i.dataset.key, read(i)])));
+  const donations = read($("donations"));
+  const r = estimate({ jobs, points: Number($("base").value) + read($("extra")), donations });
+  $("steps").replaceChildren(); $("docs").replaceChildren();
+  $("steps").hidden = $("docsBox").hidden = Boolean(r.error);
+  if (r.error) {
+    $("title").textContent = "התוצאה תופיע כאן"; $("amount").textContent = "";
+    $("message").textContent = ERRORS[r.error]; return;
+  }
+  const back = r.refund >= 1, due = r.refund <= -1;
+  $("title").textContent = back ? "החזר משוער" : due ? "מס משוער להשלמה" : "אין הפרש";
+  $("amount").textContent = shekel(Math.abs(r.refund));
+  $("amount").className = back ? "good" : due ? "bad" : "";
+  $("message").textContent = back ? "שילמת יותר מהמס המשוער. כדאי לבדוק הגשת בקשה להחזר."
+    : due ? "שילמת פחות מהמס המשוער. בדוק את הסכומים לפני כל פעולה."
+    : "המס ששילמת תואם למס המשוער.";
+  for (const [text, value] of [
+    ["מס לפני זיכויים", r.beforeCredits], ["נקודות זיכוי", -r.credits.points],
+    ["זיכוי על פנסיה", -r.credits.pension], ["זיכוי על תרומות", -r.credits.donations],
+    ["המס שהיה צריך לשלם", r.taxOwed], ["המס ששולם בפועל", r.taxPaid]])
+    if (value) $("steps").append(make("dt", text), make("dd", shekel(value)));
+  const docs = [jobs.length > 1 ? "טופס 106 מכל אחד מהמעסיקים" : "טופס 106 מהמעסיק", "אישור על ניהול חשבון בנק"];
+  if (Number($("months").value) < 12) docs.push("אישורים על החודשים ללא עבודה, למשל מביטוח לאומי");
+  if (donations > 207) docs.push("קבלות מקוריות על תרומות למוסדות מוכרים");
+  if (read($("extra")) > 0) docs.push("מסמך שמוכיח את הזכאות לנקודות הנוספות");
+  $("docs").append(...docs.map((d) => make("li", d)));
+}
+
+for (let m = 12; m >= 1; m--) { const o = make("option", String(m)); o.value = m; $("months").append(o); }
+$("add").onclick = () => { addJob(); show(); };
+document.querySelector("form").addEventListener("input", show);
+document.querySelector("form").addEventListener("submit", (e) => e.preventDefault());
+addJob(); show();
+</script>
+</body>
+</html>
