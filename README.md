@@ -16,6 +16,8 @@ A free Hebrew web app that helps employees in Israel check whether they are owed
 
 **רק רוצים להציץ?** פתחו למעלה את "הנתונים שלי" ובחרו "טעינת דוגמה בדויה".
 
+**משהו לא ברור?** הכי פשוט לכתוב בתיבה שבתחתית האתר ולשלוח בוואטסאפ למי ששלח לכם את הקישור. יש לכם חשבון בגיט? [אפשר לכתוב כאן](https://github.com/roey216-lgtm/kama-magia-li/issues/new/choose). זה פומבי, אז בלי סכומים ופרטים אישיים.
+
 </div>
 
 ## Why I built it
@@ -52,7 +54,7 @@ Plain HTML, CSS and JavaScript, with no server, framework or API key.
 | Folder | What is in it |
 | --- | --- |
 | [`src`](src) | Tax rules by year, the calculation, the fit check and the pages |
-| [`tests`](tests) | 49 unit tests and 20 browser tests |
+| [`tests`](tests) | 49 unit tests and 21 browser tests |
 | [`docs`](docs) | [How it works](docs/how-it-works.md): architecture, calculation, testing and sources |
 
 ```sh

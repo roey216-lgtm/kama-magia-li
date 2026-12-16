@@ -42,7 +42,7 @@ Each result carries a completeness level:
 npm install
 npx playwright install chromium
 npm test            # 49 unit tests
-npm run test:e2e    # 20 browser tests
+npm run test:e2e    # 21 browser tests
 ```
 
 - **Every tax year** has expected values worked by hand and cross-checked in a separate Python script, not copied from the code.

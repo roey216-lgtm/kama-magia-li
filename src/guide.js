@@ -261,6 +261,23 @@ $("wipe").onclick = () => {
 $("about").append(list(["עסק, הכנסה מחו\"ל, שוק הון, שכירות, פנסיה ופיצויי פרישה.", "זיכוי על הפקדה עצמאית לפנסיה.", "בן או בת זוג מעל גיל פרישה או עם נכות, ונישואין באמצע השנה.", "הנחת יישוב לפי שם היישוב. את האחוז והתקרה מזינים לבד.", "הצמדה וריבית על ההחזר."]),
   p(`הכללים נבדקו ב-${shortDay(parseDay(RULES_CHECKED))}. המקורות לפי שנה:`), h("p", {}, YEARS.flatMap((y) => [outLink(String(y), SOURCES[y], "plain"), " "])));
 
+// Feedback: builds a message from what the person wrote and the step they were on. Never their figures.
+function talkText() {
+  const step = VIEWS.find(([id]) => id === view)[1];
+  return `משוב על "כמה מגיע לי"\nהייתי בשלב: ${step}\n\n${$("talk").value.trim()}`;
+}
+function updateTalk() {
+  $("talkApp").href = "https://wa.me/?text=" + encodeURIComponent(talkText());
+  $("talkGit").href = "https://github.com/roey216-lgtm/kama-magia-li/issues/new?" + new URLSearchParams({ title: "משוב על האתר", body: talkText() });
+}
+$("talk").oninput = updateTalk;
+for (const id of ["talkApp", "talkGit"]) $(id).addEventListener("pointerdown", updateTalk);
+for (const id of ["talkApp", "talkGit"]) $(id).addEventListener("focus", updateTalk);
+$("talkCopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(talkText()); say("ההודעה הועתקה."); }
+  catch { $("talk").select(); say("הטקסט מסומן. אפשר להעתיק אותו עכשיו."); }
+};
+
 function start(saved) {
   try {
     const stored = localStorage.getItem(STORE);
@@ -275,6 +292,7 @@ function start(saved) {
     }
   } catch { /* an older version of the page */ }
   draw();
+  updateTalk();
 }
 // Keeps the form when a new version of the artifact loads. Not used elsewhere.
 const hot = window.claude?.hot;

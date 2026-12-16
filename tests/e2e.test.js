@@ -220,6 +220,19 @@ test("the year summary prints alone, on one page", async (t) => {
   assert.equal(pdf.match(/\/Type\s*\/Page[^s]/g).length, 1);
 });
 
+test("feedback carries the words and the step, never the figures", async (t) => {
+  const page = await open(t);
+  await toData(page);
+  await job(page, 2025, 0, "123456", "6543");
+  await page.fill("#talk", "לא הבנתי את הפנסיה & עוד");
+  for (const id of ["#talkApp", "#talkGit"]) {
+    const url = new URL(await page.getAttribute(id, "href"));
+    const body = url.searchParams.get("text") ?? url.searchParams.get("body");
+    assert.match(body, /הייתי בשלב: נתונים[\s\S]*לא הבנתי את הפנסיה & עוד/);
+    assert.doesNotMatch(body, /123|654/);
+  }
+});
+
 test("save, open, remember, wipe", async (t) => {
   const page = await open(t);
   await toData(page);

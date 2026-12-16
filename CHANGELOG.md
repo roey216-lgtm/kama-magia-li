@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0 (December 2026)
+
+- **Added:** A feedback box on every step. The message includes the step and never the figures. The user sends it by WhatsApp, as a GitHub issue, or copies it.
+- **Changed:** A plainer design in navy and one blue. The fit check reads as a table on wide screens.
+
 ## 3.1.0 (December 2026)
 
 Changes from the first real use.
