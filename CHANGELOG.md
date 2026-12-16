@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0 (December 2026)
+
+- **Changed:** A softer look: green-white page, white cards, one teal, rounded corners and Heebo throughout.
+- **Added:** A logo beside the name on every step, and a matching icon and share image.
+- **Changed:** The README is in Hebrew and much shorter.
+
 ## 3.2.0 (December 2026)
 
 - **Added:** A feedback box on every step. The message includes the step and never the figures. The user sends it by WhatsApp, as a GitHub issue, or copies it.
