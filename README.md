@@ -1,20 +1,30 @@
-# Kama Magia Li (כמה מגיע לי)
+# כמה מגיע לי · Kama Magia Li
 
-A Hebrew web app that takes an Israeli employee from "maybe I'm owed a tax refund" to filing the claim and following it to a decision, without paying a commission.
+A free Hebrew web app that helps employees in Israel check whether they are owed a tax refund, and claim it themselves.
 
-**[Open the app](https://roey216-lgtm.github.io/kama-magia-li/)**. To explore it with fictional data, open the "הנתונים שלי" menu and choose "טעינת דוגמה בדויה".
+### [Open the app](https://roey216-lgtm.github.io/kama-magia-li/)
 
-![Step 2 with fictional data](preview.png)
+[![The app with fictional data](docs/preview.png)](https://roey216-lgtm.github.io/kama-magia-li/)
 
-By Roey Levi.
+<div dir="rtl">
 
-## The problem
+### בעברית, בקצרה
 
-Employers withhold tax month by month, but tax is owed on the whole year. A job change, a gap in work, a new child or a degree can leave an employee overpaying. The money can be claimed for six years, and then the year closes.
+האתר בודק אם מגיע לכם החזר מס על השנים 2020 עד 2025, אומר אילו מסמכים חסרים ומסביר איך מגישים לבד. בלי עמלה, בלי הרשמה, והנתונים נשארים אצלכם בדפדפן.
 
-The claim itself is free. What stops people is not knowing whether the short form applies to them, which documents they need, or whether asking could end in a bill. Many calculators answer "how much?" and leave the rest to the user.
+זו גרסת ניסיון. התוצאה היא אומדן ולא ייעוץ מס, והאתר לא קשור לרשות המסים.
 
-## The journey
+**רק רוצים להציץ?** פתחו למעלה את "הנתונים שלי" ובחרו "טעינת דוגמה בדויה".
+
+</div>
+
+## Why I built it
+
+Employers withhold tax month by month, but tax is owed on the whole year. Change jobs, take a break or finish a degree, and you may have overpaid. The money can be claimed for six years, and then it is gone.
+
+Claiming is free. What stops people is not knowing whether the short form applies to them, which documents they need, or whether asking could end in a bill. Many calculators answer "how much?" and stop there.
+
+## What it does
 
 | Step | The question it answers | What the user leaves with |
 | --- | --- | --- |
@@ -24,7 +34,7 @@ The claim itself is free. What stops people is not knowing whether the short for
 | 4. Filing | How do I file? | An order by deadline and a printable summary to copy from |
 | 5. Follow-up | What is happening with it? | A status, a log, reminders and what to do if it goes wrong |
 
-The app prepares the user. It does not file anything and has no connection to the Tax Authority.
+The app prepares the user. It does not file anything.
 
 ## Product decisions
 
@@ -35,57 +45,22 @@ The app prepares the user. It does not file anything and has no connection to th
 - **A debt is never hidden.** A year with tax due is shown in red, left out of the filing plan and comes with a warning not to file yet.
 - **No time estimates of our own.** Waiting times are labelled as law, official publication or not guaranteed.
 
-## Architecture
+## Under the hood
 
-Plain HTML, CSS and JavaScript. There is no framework, build step, server or API key, because nothing here needs one.
+Plain HTML, CSS and JavaScript, with no server, framework or API key.
 
-| File | Role |
+| Folder | What is in it |
 | --- | --- |
-| `rules.js` | All yearly tax data and its sources |
-| `calc.js` | The calculation, as pure functions |
-| `gate.js` | The fit questions and their decision logic |
-| `docs.js` | Documents, the conditions for each, and official links |
-| `app.js` | State, steps 1 and 2, and the page frame |
-| `guide.js` | Steps 3 to 5, saving and loading |
-
-The data flows one way: form, state, `compute()`, screen. `calc.js` and `gate.js` never touch the page, so they can be tested alone.
-
-**To add a tax year,** add one line to `RULES` and one to `SOURCES` in `rules.js`, add a hand-worked value to `calc.test.js`, and add the year to `YEARS` in `app.js`.
-
-## The calculation
-
-For each year and each spouse:
-
-1. Add up salaries and taxable National Insurance benefits.
-2. Apply that year's brackets.
-3. Subtract credits: points for personal circumstances, pension, life insurance, donations, locality and institutional care. Credits stop at zero tax.
-4. Compare the result with the tax actually withheld. Add the spouses together, because they file one return.
-
-Degree points for people who graduated by 2022 can be used in one of two years. The app tries both and keeps the better one.
-
-Each result carries a completeness level:
-
-- **Full:** everything the app asks for was provided. It is still an estimate.
-- **Needs a check:** a figure looks unusual, or a credit is known to be left out.
-- **Partial:** some income is not in the calculation, or an answer is uncertain.
-
-## Testing
+| [`src`](src) | Tax rules by year, the calculation, the fit check and the pages |
+| [`tests`](tests) | 49 unit tests and 20 browser tests |
+| [`docs`](docs) | [How it works](docs/how-it-works.md): architecture, calculation, testing and sources |
 
 ```sh
 npm install
 npx playwright install chromium
-npm test            # 48 unit tests
-npm run test:e2e    # 19 browser tests
+npm test
+npm run test:e2e
 ```
-
-- **Every tax year** has expected values worked by hand and cross-checked in a separate Python script, not copied from the code.
-- **Published examples** are reproduced for monthly tax, discharged soldiers, immigrants, institutional care and the pension ceiling.
-- **Invariants** run across the full income range: tax never falls as income rises, and a refund never exceeds the tax paid.
-- **Browser tests** cover one and two employers, part-year work, benefits, children, donations, couples, extra income, no refund, tax due, impossible input, a closed year and damaged files.
-- **Every step** is checked with axe at 360 and 1200 pixels, along with keyboard use. No manual screen-reader test has been done yet.
-- **Any request outside the site** fails the tests.
-
-**Not yet verified:** results have not been compared with the Tax Authority's own simulator, which could not be reached from the test environment. The app asks every user to make that comparison before filing.
 
 ## Privacy
 
@@ -93,21 +68,7 @@ npm run test:e2e    # 19 browser tests
 - Nothing is stored by default. Saving in the browser is opt-in, and one menu action deletes it.
 - Browser storage and exported files are **not encrypted**, and the app says so. Encryption without proper key management would only look safer.
 - The app never asks for a name, an ID number or bank details.
-- There is no analytics. See below.
-
-## Measuring success
-
-No usage data is collected, so there are no usage figures to report. If measurement is added, it would be opt-in, with anonymous step events only and never amounts, years, answers or free text.
-
-| Question | Measure |
-| --- | --- |
-| Do people start and finish the fit check? | Started, completed, outcome type |
-| Where do they leave? | Drop-off per step, median time to complete |
-| Is the form clear? | Share of fields that show an error |
-| Does it work? | Reached documents, reached filing, self-reported filing |
-| Was it worth it? | One-question satisfaction rating |
-
-The main measure would be **self-reported filings out of completed fit checks**. It needs a small collection endpoint and a consent screen, which is why it is on the roadmap rather than half-built here.
+- There is no analytics.
 
 ## Limits
 
@@ -123,31 +84,19 @@ This is an estimate, not tax advice. It is not connected to the Tax Authority.
 
 **For professional review before wider use:** the spouse calculation, the life insurance cap, and points for separated parents.
 
-## Sources
+## Status and roadmap
 
-Checked in December 2026. Official sources were preferred.
+This is a trial version. Results have not yet been compared with the Tax Authority's own simulator, and no tax adviser has reviewed the tool.
 
-| Topic | Source |
-| --- | --- |
-| Form 135, who may use it, deadlines, filing | [Tax Authority service page](https://www.gov.il/he/service/itc135), [2025 guide, pages 3 to 9](https://www.gov.il/BlobFolder/generalpage/income-tax-guide-knowyourright/he/Guides_IncomeTax_da-2025.pdf) |
-| Credit points, benefits, 2025 ceilings | [2025 guide](https://www.gov.il/BlobFolder/generalpage/income-tax-guide-knowyourright/he/Guides_IncomeTax_da-2025.pdf) |
-| Brackets and ceilings, 2022 and 2024 | [2022 booklet](https://www.gov.il/BlobFolder/generalpage/income-tax-annual-deductions-booklet/en/generalInformation_income-tax-yearly-deductions-booklet_yearly-deductions-booklet-2022.pdf), [2024 booklet](https://www.gov.il/BlobFolder/generalpage/income-tax-annual-deductions-booklet/he/generalInformation_income-tax-yearly-deductions-booklet_yearly-deductions-booklet-2024.pdf) |
-| Degree points | [Tax Authority, Form 119](https://www.gov.il/he/service/itc119) |
-| Brackets 2020, 2021 and 2023, child points before 2024 | [Kol Zchut brackets](https://www.kolzchut.org.il/he/מדרגות_מס_הכנסה_-_נתוני_עבר), [Kol Zchut child points](https://www.kolzchut.org.il/he/נקודות_זיכוי_ממס_הכנסה_להורים_לילדים_בגיל_17-6) |
-| Offsetting a refund against a debt | Tax Offset Law 1980, section 2, [as quoted in a court ruling](https://www.capitax.co.il/Attachments/61989-11-20.pdf) |
-| 30 days to object | Income Tax Ordinance, section 150, [as reported by Bizportal](https://www.bizportal.co.il/guides/news/article/20050901) |
-
-**Conflict found:** the press often quotes 90 days for a refund. The official guide gives that limit to people who must file an annual return. For others it is one year from the assessment, or two years from the end of the tax year, whichever is later. The app shows both and promises neither.
-
-## Roadmap
-
-1. Compare a set of cases with the official simulator and publish the differences.
-2. Test with five employees who have never filed, and fix what stops them.
+1. Test with employees who have never filed, and fix what stops them.
+2. Compare a set of cases with the official simulator and publish the differences.
 3. A review by a tax adviser.
-4. Locality discounts by name and year.
-5. Independent pension deposits.
-6. Opt-in anonymous measurement.
+4. Locality discounts by name, and independent pension deposits.
+
+Found a mistake? [Open an issue](https://github.com/roey216-lgtm/kama-magia-li/issues), without personal details.
 
 ## Credits
 
-The [Heebo](https://github.com/OdedEzer/heebo) font is used under the SIL Open Font License 1.1.
+Built by Roey Levi with Claude as a coding partner. A personal project, not connected to my employer. The [Heebo](https://github.com/OdedEzer/heebo) and [Frank Ruhl Libre](https://github.com/fontef/frankruhllibre) fonts are used under the SIL Open Font License 1.1.
+
+See the [changelog](CHANGELOG.md) for what changed.

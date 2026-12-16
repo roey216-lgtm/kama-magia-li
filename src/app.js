@@ -27,6 +27,7 @@ const REASONS = {
   tax_high: "המס שהוזן גבוה אפילו מהמס לפני זיכויים. זה קורה בעבודה שנייה בלי תיאום מס, אבל כדאי לוודא.",
   monthly: "הסכום נראה נמוך לשנה. ודאו שהזנתם סכום שנתי ולא חודשי.",
   degree: "נקודת הזיכוי על התואר ניתנת פעם אחת. ודאו שלא קיבלתם אותה כבר.",
+  unreviewed: "החישוב כולל בן או בת זוג, הורה פרוד או ביטוח חיים. יועץ מס עוד לא בדק את החלקים האלה בכלי, אז כדאי לוודא אותם.",
   self_pension: "הפקדתם לפנסיה גם לבד. הזיכוי על כך לא כלול, והוא יכול להגדיל את ההחזר.",
 };
 const reasonText = (id) => id.startsWith("unsure_")
@@ -231,7 +232,7 @@ function yearForm(y) {
     data.jobs.length > 1 ? h("button", { className: "link", ariaLabel: `הסרת מעסיק ${i + 1}`, onclick: () => { data.jobs.splice(i, 1); draw(); } }, "הסרה") : null),
   h("div", { className: "grid" }, field("כמה הרווחתם ברוטו בשנה?", [...base, "jobs", i, "salary"], "טופס 106, שדה 158 או 172.", "120,000"),
     field("כמה מס הכנסה ירד?", [...base, "jobs", i, "taxPaid"], "שדה 042. לא ביטוח לאומי ולא מס בריאות.", "9,500"),
-    field("כמה ירד לכם לפנסיה?", [...base, "jobs", i, "pension"], "רק החלק שלכם, לא של המעסיק.", "7,200"))));
+    field("כמה ירד לכם לפנסיה?", [...base, "jobs", i, "pension"], "שדה 086/045, הפקדות העובד. לא החלק של המעסיק.", "7,200"))));
   const more = [];
   if (state.answers.benefits === "yes") more.push(field("תשלומים מביטוח לאומי", [...base, "benefits"], "אבטלה, לידה, פגיעה, ומילואים שלא מופיעים בטופס 106. בלי מענק לידה."), field("מס שירד מהתשלומים", [...base, "benefitsTax"], "מופיע באישור השנתי."));
   if (x.donations) more.push(field("תרומות עם קבלה לפי סעיף 46", [...base, "donations"], `נספרות רק מעל ${RULES[y].donationAbove} ש"ח בשנה.`));
@@ -241,7 +242,7 @@ function yearForm(y) {
   if (x.care) more.push(field("תשלום למוסד", [...base, "care"], "הסכום השנתי ששילמתם בעצמכם."));
   const spouse = now.married ? card(h("h2", {}, "בן או בת הזוג"), check("לא היתה לו או לה הכנסה בשנה הזו", [...base, "spouse", "idle"], true),
     data.spouse.idle ? null : h("div", { className: "grid" }, field("ברוטו שנתי, מכל המעסיקים", [...base, "spouse", "salary"], "חיבור של שדה 158 או 172 מכל טופסי 106."),
-      field("מס הכנסה שירד", [...base, "spouse", "taxPaid"], "שדה 042."), field("הפקדת עובד לפנסיה", [...base, "spouse", "pension"], "")),
+      field("מס הכנסה שירד", [...base, "spouse", "taxPaid"], "שדה 042."), field("הפקדת עובד לפנסיה", [...base, "spouse", "pension"], "שדה 086/045.")),
     p("אצל בן או בת הזוג נספרות רק נקודות בסיס ונקודות על ילדים. תארים, תרומות וכדומה לא כלולים.", "hint")) : null;
   return [h("details", { className: "help" }, h("summary", {}, "איפה משיגים טופס 106?"), h("div", {}, list(DOCS[0].how), outLink("לאזור האישי ברשות המסים", LINKS.area))),
     h("div", { className: "split" }, h("div", {}, ...jobs, h("button", { id: "add-job", onclick: () => { data.jobs.push(newJob()); draw(); } }, "הוספת מעסיק"),
@@ -261,6 +262,8 @@ function resultCard(y) {
     h("div", { className: "amount " + (back ? "good" : due ? "bad" : "") }, shekel(Math.abs(r.refund))), badge(sure.level),
     sure.reasons.length ? list(sure.reasons.map(reasonText)) : null,
     r.taxPaid === 0 ? p("לא ירד לכם מס, ולכן אין מה להחזיר.") : null,
+    !back && !due && r.taxPaid > 0 ? h("div", {}, p("המס שירד לכם תואם למס שהייתם צריכים לשלם. אין מה להגיש לשנה הזו, אלא אם חסר כאן זיכוי שמגיע לכם."),
+      h("button", { onclick: () => { part = "me"; go("data"); } }, "לבדוק אם חסר זיכוי")) : null,
     due ? p("אל תגישו בקשה לשנה הזו לפני שהבנתם למה חסר מס. ההגשה יכולה להסתיים בדרישת תשלום.") : null,
     h("details", { open: true }, h("summary", {}, "איך הגענו לסכום"), table(r, r.spouse ? "שלכם" : ""), r.spouse ? table(r.spouse, "של בן או בת הזוג") : null),
     p("אומדן, לא כולל הצמדה וריבית. הסכום הסופי נקבע ברשות המסים.", "hint"));
@@ -306,13 +309,13 @@ function drawSummary() {
   })));
 }
 function drawTurn() {
-  const i = at(), { gate, claim } = now;
+  const i = at(), { gate, claim, filled } = now;
   $("prev").hidden = i === 0;
   const inMe = view === "data" && part === "me";
   const texts = { fit: "להזנת הנתונים", data: inMe ? "להזנת השכר" : "למסמכים", docs: "להכנת ההגשה", file: "למעקב אחרי ההגשה" };
   const hints = {
     fit: !canGo("data") ? (gate.status === "open" ? "עונים על כל השאלות כדי להמשיך." : "") : "",
-    data: inMe ? "" : claim.length ? "אפשר למלא עוד שנים, או להמשיך למסמכים." : "כדי להמשיך צריך למלא לפחות שנה אחת עם החזר.",
+    data: inMe ? "" : claim.length ? "אפשר למלא עוד שנים, או להמשיך למסמכים." : filled.length ? "אין החזר בשנים שמילאתם, ולכן אין מה להגיש. נסו שנה אחרת." : "ממלאים לפחות שנה אחת כדי להמשיך.",
   };
   $("next").hidden = i === VIEWS.length - 1 || (view === "fit" && !canGo("data") && gate.status !== "open");
   $("next").textContent = texts[view] ?? "";

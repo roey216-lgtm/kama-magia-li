@@ -11,11 +11,12 @@ const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2" };
 const IDS = ["employed", "jobs", "benefits", "spouse", "rent", "market", "pensioner", "business", "abroad", "special", "required"];
+const ROOT = path.join(__dirname, "..");
 let server, browser, base;
 
 test.before(async () => {
   server = http.createServer((req, res) => {
-    const file = path.join(__dirname, path.basename(req.url.split("?")[0]) || "index.html");
+    const file = path.join(ROOT, decodeURIComponent(req.url.split("?")[0]).replace(/\/$/, "/index.html"));
     if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "text/plain" });
     res.end(fs.readFileSync(file));
@@ -170,7 +171,17 @@ test("no tax withheld, no refund, tax due: never shown as a refund", async (t) =
   assert.match(await text(page, "#result"), /מס משוער להשלמה[\s\S]*אל תגישו בקשה/);
   assert.ok(await page.isDisabled("#next"));
   await page.click("#go-docs");
-  assert.match(await text(page), /עוד לא נמצאה שנה עם החזר/);
+  assert.match(await text(page), /ל-2025 אין החזר, לכן אין מה להגיש/);
+});
+
+test("tax withheld exactly right: says so, and offers to check for a missing credit", async (t) => {
+  const page = await open(t);
+  await toData(page);
+  await job(page, 2025, 0, "120000", "6901");
+  assert.match(await text(page, "#result"), /לא נמצא החזר ל-2025[\s\S]*תואם/);
+  assert.match(await text(page, "#nextHint"), /אין מה להגיש/);
+  await page.click("text=לבדוק אם חסר זיכוי");
+  assert.ok(await page.isVisible("#f-extras-children"));
 });
 
 test("impossible figures: marked field, no amount", async (t) => {

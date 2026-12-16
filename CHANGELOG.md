@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.0 (December 2026)
+
+Changes from the first real use.
+
+- **Fixed:** The pension field now names its number on Form 106. The first user could not find it.
+- **Fixed:** A year with no refund now says so in the documents, filing and follow-up steps. They looked broken before.
+- **Added:** Parts that no tax adviser has reviewed yet are flagged in the result.
+- **Changed:** A calmer design, with a serif for headings and sums, and lines in place of cards.
+- **Changed:** The repository is arranged in folders, and the README is shorter.
+
 ## 3.0.1 (December 2026)
 
 - **Fixed:** Returning visitors could get a blank page, because the browser mixed cached files from an older version with new ones. Script and style links now carry a version number. Raise it in `index.html` with every release.

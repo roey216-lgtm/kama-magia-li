@@ -27,7 +27,13 @@ const docState = (d, y) => state.docs[docKey(d, y)] ?? "missing";
 const docsFor = (y) => DOCS.filter((d) => d.when({ result: now.results[y], data: now.years[y], partial: now.sure[y].reasons, spouse: now.married }));
 const docReady = (d, y) => ["got", "na"].includes(docState(d, y));
 const missingDocs = (y) => docsFor(y).filter((d) => !docReady(d, y));
-const noClaim = (title) => [h("h1", { tabIndex: -1 }, title), h("div", { className: "note" }, p("עוד לא נמצאה שנה עם החזר, ולכן אין כאן תוכנית אישית."), h("button", { onclick: () => go("data") }, "להזנת נתונים"))];
+function noClaim(title) {
+  const checked = now.filled.filter((y) => now.results[y].refund < 1).reverse();
+  return [h("h1", { tabIndex: -1 }, title), h("div", { className: "note" },
+    h("h2", {}, checked.length ? `ל-${checked.join(", ")} אין החזר, לכן אין מה להגיש` : "קודם בודקים אם יש החזר"),
+    p(checked.length ? "זו לא תקלה. השלב הזה נפתח רק לשנה שיש בה החזר. נסו שנה אחרת, במיוחד שנה שבה החלפתם עבודה או עבדתם רק חלק מהזמן." : "ממלאים את הנתונים של שנה אחת לפחות. אם יימצא החזר, תופיע כאן תוכנית אישית."),
+    h("button", { onclick: () => go("data") }, checked.length ? "לבדיקת שנה אחרת" : "להזנת נתונים"))];
+}
 
 function docsScreen() {
   const { claim } = now;

@@ -1,10 +1,10 @@
-// Unit tests. Run: node --test calc.test.js
+// Unit tests. Run: npm test
 // Expected values are worked by hand or copied from a published example, never from calc.js.
 const test = require("node:test");
 const assert = require("node:assert");
-const { RULES, childPoints } = require("./rules.js");
-const calc = require("./calc.js");
-const { QUESTIONS, evaluateGate } = require("./gate.js");
+const { RULES, childPoints } = require("../src/rules.js");
+const calc = require("../src/calc.js");
+const { QUESTIONS, evaluateGate } = require("../src/gate.js");
 
 const job = (salary, taxPaid = 0, pension = 0) => ({ salary, taxPaid, pension });
 const man = { sex: "m" };
@@ -173,6 +173,10 @@ test("unsupported or impossible input is refused", () => {
   assert.equal(error({ jobs: [job(1000, 2000)] }), "inconsistent");
   assert.equal(error({ benefits: 100, benefitsTax: 200 }), "inconsistent");
   assert.equal(error({}, 2019), "unsupported_year");
+});
+test("certainty: parts no tax adviser has reviewed are flagged", () => {
+  const data = { jobs: [job(240000, 30000, 6000)], life: 3000 };
+  assert.deepEqual(calc.certainty(2025, { data, result: run(2025, data), profile: man }).reasons, ["unreviewed"]);
 });
 test("certainty: suspicious figures ask for a check", () => {
   const level = (data, partial) => calc.certainty(2025, { data, result: run(2025, data), profile: man, partial });

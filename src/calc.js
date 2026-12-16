@@ -185,6 +185,7 @@ function certainty(taxYear, { data, result, profile, partial = [] }) {
   if (profile.ba && profile.ba <= 2022 && result.credits.some((c) => c.id === "ba")) check.push("degree");
   else if (profile.ma && profile.ma <= 2022 && result.credits.some((c) => c.id === "ma")) check.push("degree");
   if (data.selfPension > 0) check.push("self_pension");
+  if (result.spouse || result.credits.some((c) => ["parent", "life"].includes(c.id))) check.push("unreviewed");
   return { level: missing.length ? "partial" : check.length ? "check" : "full", reasons: [...missing, ...check] };
 }
 
