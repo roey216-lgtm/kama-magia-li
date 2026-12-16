@@ -53,8 +53,8 @@ npm run test:e2e
 
 Your figures never leave the browser, and nothing is saved unless you choose to. Saved data is not encrypted.
 
-## Limits
-
-An estimate, not tax advice. A personal project, not connected to the Tax Authority or to my employer. Not yet compared with the official simulator. It skips business income, foreign income, securities, rent and severance pay, and the spouse calculation has not been reviewed by a tax adviser.
+---
 
 Found a mistake? [Open an issue](https://github.com/roey216-lgtm/kama-magia-li/issues), without personal details.
+
+A personal project by Roey Levi, not connected to the Tax Authority or to my employer.
