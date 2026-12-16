@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (December 2026)
+
+- **Fixed:** Returning visitors could get a blank page, because the browser mixed cached files from an older version with new ones. Script and style links now carry a version number. Raise it in `index.html` with every release.
+
 ## 3.0.0 (December 2026)
 
 An audit of version 2 led to this release.

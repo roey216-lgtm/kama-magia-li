@@ -1,6 +1,6 @@
 {
   "name": "kama-magia-li",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "Guided income tax refund claims for Israeli employees",
   "scripts": {
